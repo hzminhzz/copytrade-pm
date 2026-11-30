@@ -148,6 +148,7 @@ Every document under `docs/` that carries authority. Read the one a task names r
 
 | Doc | Lines | Title |
 |---|---|---|
+| `docs/AGENT-LEDGER.md` | 153 | Agent ledger — copytrade-pm |
 | `docs/AGENT-NATIVE-OPERATIONS.md` | 90 | Appliance operations |
 | `docs/AGENT-OPERATIONS-P1-ACCEPTANCE-20261105.md` | 74 | Agent-native operational discovery P1 — acceptance and safety (2026-11-05) |
 | `docs/AGENT-SYSTEM-DESIGN.md` | 249 | Agent system design and execution plan |
