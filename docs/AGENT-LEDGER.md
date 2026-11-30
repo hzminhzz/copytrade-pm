@@ -144,6 +144,27 @@ _…and 25 more at the same standard._
 
 8 untracked entries were left uncommitted; 65 docs have no inbound reference and are listed as review candidates only.
 
+## Review decision — 2026-11-30: no deletions
+
+Same four-way check as prop-production. **No candidate proved dead, so nothing was
+deleted.** The raw candidate list above is left in place; this section is the
+verdict.
+
+| Candidate | Verdict | Evidence |
+|---|---|---|
+| `scripts/generate_fixtures.py` | keep | manual tool that regenerates `tests/fixtures/wallet_store` golden Parquet; deleting it makes those fixtures unreproducible |
+| `scripts/verify_appliance_faults.py` | keep | documented rollback/recovery falsifier run by a human against a frozen snapshot; no in-repo caller is expected |
+| `src/copytrade_pm/pm_capabilities_catalog.py` | keep | imported by `tests/test_roster_cli.py`; every argparse leaf must be classified through it |
+| the other 23 modules | keep | reached by dotted import or symbol; the stem-only inventory missed exactly those |
+
+**Runtime fact that decides future passes:** four systemd **user** services run
+this checkout in place —
+`copytrade-pm-{source,quotes,paper,health}.service`, each executing
+`/home/quant/dev/copytrade-pm/.venv/bin/python -m copytrade_pm.pm_operations
+appliance run <leg> … --apply` against `~/.local/share/copytrade`. A module
+reachable from `pm_operations` is live even with zero importers. Check
+`systemctl --user list-units` before any future deletion.
+
 ## How this was measured
 
 `git ls-files` for the tracked set; module references resolved by dotted module
