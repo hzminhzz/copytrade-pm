@@ -25,3 +25,12 @@ Personal single-owner copytrade appliance. Owns FactStore, RosterStore, canonica
 Report IMPLEMENTED, VERIFIED, MERGED, DEPLOYED, SCIENTIFICALLY QUALIFIED and TRADING AUTHORIZED separately. A healthy source or passing test is not financial evidence. This repository grants no trading authority.
 
 Update the canonical owner, relevant tests, [index](docs/INDEX.md) and a scoped ADR when changing a contract. Older rollout documents are historical evidence. Ops Control Center, Site sync, dashboards, Prefect and independent worker releases are permanently retired.
+
+## Compiled context
+
+`.repomix/REPO_ATLAS.md` is generated, not hand-written: authority map (§1 — which
+command advances which stage), module-to-test coverage (§2), CLI surface (§3),
+operational scripts (§4), contract docs (§5), cross-repo pins (§6). Refresh it with
+`python3 scripts/aistudio/build_atlas.py` (stdlib only, never imports the package).
+`docs/AGENT-LEDGER.md` carries the inventory of stale candidates and what is kept on
+purpose. Load the `copytrade-pm-codebase-ref` skill instead of grepping the tree.
