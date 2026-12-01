@@ -13,7 +13,10 @@ import os
 from pathlib import Path
 import sqlite3
 import stat
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any, Sequence
+
+if TYPE_CHECKING:
+    from polars import DataFrame, LazyFrame
 
 try:
     import polars as pl
@@ -63,7 +66,7 @@ def ingest(
     kind: str,
     wallet: str,
     day: str,
-    df: pl.DataFrame,
+    df: DataFrame,
     source: str,
     source_cmd: str = "",
     *,
@@ -98,6 +101,8 @@ def ingest(
     year_str, month_str, day_str = parts
 
     model_cls, expected_schema = DATASET_SCHEMAS[kind]
+    if expected_schema is None:
+        raise RuntimeError("WALLET_STORE_MARKET_EXTRA_REQUIRED")
 
     # Validate and strictly cast DataFrame to expected Polars schema
     if df.schema != expected_schema:
@@ -231,7 +236,7 @@ def scan(
     end: str | datetime | None = None,
     *,
     store_dir: Path = DEFAULT_STORE_DIR,
-) -> pl.LazyFrame:
+) -> LazyFrame:
     """Build LazyFrame by scanning catalog partitions; never globs the filesystem.
 
     Filters by wallet and UTC day before reading files. Refuses unknown schema version.
@@ -239,6 +244,8 @@ def scan(
     if kind not in DATASET_SCHEMAS:
         raise ValueError(f"Unknown dataset kind: {kind!r}")
 
+    if pl is None:
+        raise RuntimeError("WALLET_STORE_MARKET_EXTRA_REQUIRED")
     _, expected_schema = DATASET_SCHEMAS[kind]
     catalog_path = get_catalog_path(store_dir)
 
@@ -295,11 +302,13 @@ def coverage(
     kind: str | None = None,
     *,
     store_dir: Path = DEFAULT_STORE_DIR,
-) -> pl.DataFrame:
+) -> DataFrame:
     """Return DataFrame of all partitions, wallet, day, rows, bytes, and sources.
 
     Answers coverage queries without scanning physical files.
     """
+    if pl is None:
+        raise RuntimeError("WALLET_STORE_MARKET_EXTRA_REQUIRED")
     catalog_path = get_catalog_path(store_dir)
     if not catalog_path.exists():
         return pl.DataFrame(
@@ -400,6 +409,8 @@ def verify(*, store_dir: Path = DEFAULT_STORE_DIR) -> int:
 
             # Check rows
             try:
+                if pl is None:
+                    raise RuntimeError("WALLET_STORE_MARKET_EXTRA_REQUIRED")
                 actual_rows = len(pl.read_parquet(fpath))
                 if actual_rows != p["rows"]:
                     print(

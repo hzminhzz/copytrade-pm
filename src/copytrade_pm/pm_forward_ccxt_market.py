@@ -531,16 +531,17 @@ class ReadOnlyCCXTProHyperliquid:
                 raise ValueError("CCXT_PRO_OPTIONAL_EXTRA_NOT_INSTALLED") from exc
         # Do not pass API keys, authentication settings or private endpoint
         # options. load_markets() uses public REST to establish identity.
-        config = {
-            "enableRateLimit": True,
-            "options": {
-                "fetchMarkets": {
-                    "types": ["swap", "hip3"] if self.hip3_dexes else ["swap"],
-                    "hip3": {"dexes": list(self.hip3_dexes), "limit": len(self.hip3_dexes)},
-                }
-            },
-        }
-        exchange = make(config)
+        exchange = make(
+            {
+                "enableRateLimit": True,
+                "options": {
+                    "fetchMarkets": {
+                        "types": ["swap", "hip3"] if self.hip3_dexes else ["swap"],
+                        "hip3": {"dexes": list(self.hip3_dexes), "limit": len(self.hip3_dexes)},
+                    }
+                },
+            }
+        )
         self._exchange = exchange
         try:
             caps = getattr(exchange, "has", {})

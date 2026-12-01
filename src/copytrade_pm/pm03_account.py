@@ -594,11 +594,12 @@ class Account:
             marks=amounts(snap["marks"]),
             pm_quantities={pm: amounts(v) for pm, v in snap["pm_quantities"].items()},
             entries=amounts(snap["entries"]),
-            **{k: number(snap[k]) for k in ("costs", "funding", "realized_pnl")},
-            **{
-                k: {pm: number(v) for pm, v in snap[k].items()}
-                for k in ("pm_cash", "pm_costs", "pm_funding")
-            },
+            costs=number(snap["costs"]),
+            funding=number(snap["funding"]),
+            realized_pnl=number(snap["realized_pnl"]),
+            pm_cash={pm: number(v) for pm, v in snap["pm_cash"].items()},
+            pm_costs={pm: number(v) for pm, v in snap["pm_costs"].items()},
+            pm_funding={pm: number(v) for pm, v in snap["pm_funding"].items()},
             risk=RiskState(snap["risk"]),
             halt_reason=snap["halt_reason"],
             breached=snap["breached"],

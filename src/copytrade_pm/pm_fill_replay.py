@@ -18,7 +18,13 @@ from pathlib import Path
 from urllib.parse import quote
 
 from .pm_sources import load_cohort
-from .pm_shadow import MarketDataBlocked, VerifiedHyperliquidMinuteSource, Scenario, _VirtualBook
+from .pm_shadow import (
+    MarketDataBlocked,
+    MarketSource,
+    VerifiedHyperliquidMinuteSource,
+    Scenario,
+    _VirtualBook,
+)
 from .pm_research import _write_private_evidence
 from .pm_research_contracts import RetrospectiveEvidence
 
@@ -247,7 +253,7 @@ def _market_instrument(coin: str) -> str:
 def replay_wallet(
     root: Path,
     entry,
-    source: VerifiedHyperliquidMinuteSource,
+    source: MarketSource,
     latency: int,
     capital: Decimal = Decimal("100000"),
     risk_budget: Decimal = Decimal("0.10"),

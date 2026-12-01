@@ -9,6 +9,7 @@ no market prints substituted, no original source overwrite, no Rust.
 from __future__ import annotations
 
 from collections import defaultdict
+from typing import TypedDict
 from datetime import UTC, datetime
 from decimal import Decimal
 import gzip
@@ -112,6 +113,21 @@ def _gap_details(rows: list[tuple]) -> list[dict]:
     return gaps
 
 
+class OverlayComparison(TypedDict):
+    wallet: str
+    cohort: str
+    baseline_fills: int
+    verified_hyperx_additions: int
+    merged_fills: int
+    baseline_chain_gaps: int
+    merged_chain_gaps: int
+    baseline_gap_pairs: dict[str, int]
+    merged_gap_pairs: dict[str, int]
+    remaining_gap_details: list[dict[str, object]]
+    resolved_gaps: int
+    no_unverified_exchange_state_inferred: bool
+
+
 def examine(root: Path, generations: tuple[Path, ...]) -> tuple[dict, dict[str, list[tuple]]]:
     entries, root_fingerprints = load_cohort(root)
     indexed = {e.alias: e for e in entries}
@@ -201,7 +217,7 @@ def examine(root: Path, generations: tuple[Path, ...]) -> tuple[dict, dict[str, 
                         "original_source_unchanged": True,
                     }
                 )
-    comparison = []
+    comparison: list[OverlayComparison] = []
     for entry in entries:
         alias = entry.alias
         coins = _coins(root, alias)

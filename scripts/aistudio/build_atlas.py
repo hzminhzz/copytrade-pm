@@ -21,11 +21,26 @@ import json
 import re
 import tomllib
 from pathlib import Path
+from typing import TypedDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ATLAS_PATH = REPO_ROOT / ".repomix" / "REPO_ATLAS.md"
 
-CONFIG: dict[str, object] = {"title": "copytrade-pm", "tagline": "Personal single-owner copytrade appliance: FactStore, RosterStore, CWSA observation, PM03 paper accounting", "package_roots": ("src/copytrade_pm",), "script_dir": "scripts", "study_dir": None, "doc_dir": "docs", "test_roots": ("tests",), "authority_module": "scripts/lib/authority.py", "compat_manifest": None, "root_modules": (), "root_globs": ()}
+class AtlasConfig(TypedDict):
+    title: str
+    tagline: str
+    package_roots: tuple[str, ...]
+    script_dir: str
+    study_dir: str | None
+    doc_dir: str
+    test_roots: tuple[str, ...]
+    authority_module: str
+    compat_manifest: str | None
+    root_modules: tuple[str, ...]
+    root_globs: tuple[str, ...]
+
+
+CONFIG: AtlasConfig = {"title": "copytrade-pm", "tagline": "Personal single-owner copytrade appliance: FactStore, RosterStore, CWSA observation, PM03 paper accounting", "package_roots": ("src/copytrade_pm",), "script_dir": "scripts", "study_dir": None, "doc_dir": "docs", "test_roots": ("tests",), "authority_module": "scripts/lib/authority.py", "compat_manifest": None, "root_modules": (), "root_globs": ()}
 
 
 def _lines(path: Path) -> int:
@@ -107,13 +122,17 @@ def _authority_section(repo: Path) -> list[str]:
     rows: object = None
     for node in tree.body:
         target = getattr(node, "target", None)
-        if isinstance(node, ast.AnnAssign) and getattr(target, "id", "") == "AUTHORITY":
+        if (
+            isinstance(node, ast.AnnAssign)
+            and getattr(target, "id", "") == "AUTHORITY"
+            and node.value is not None
+        ):
             rows = ast.literal_eval(node.value)
         elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "AUTHORITY":
             rows = ast.literal_eval(node.value)
-    if not rows:
+    if not isinstance(rows, (list, tuple)) or not rows:
         return [*lines, "| none parsed | - | - | - | no |", ""]
-    for row in rows:  # type: ignore[union-attr]
+    for row in rows:
         doc = row.get("doc") or "-"
         doc_cell = f"`{Path(str(doc)).name}`" if doc != "-" else "-"
         verified = "yes" if row.get("verified") else "**no**"

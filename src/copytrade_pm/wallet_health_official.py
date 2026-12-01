@@ -25,7 +25,7 @@ signs anything, and never claims trading authorization.
 
 from __future__ import annotations
 
-from typing import Iterator
+from typing import Generator
 
 import argparse
 from collections import Counter, deque
@@ -842,7 +842,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 @contextmanager
-def _capture_lock(directory: Path) -> Iterator[None]:
+def _capture_lock(directory: Path) -> Generator[None]:
     """Only one official capture against the source IP and roster at a time."""
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     if directory.stat().st_mode & 0o077:

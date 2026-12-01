@@ -94,7 +94,7 @@ def test_fill_pydantic_strictness():
             start_position=Decimal("0.0"),
             source="hyperx",
             source_ts="123456789",
-            extra_field="ILLEGAL",
+            extra_field="ILLEGAL",  # ty: ignore[unknown-argument]  # Negative schema test.
         )
 
     # Invalid wallet pattern rejected

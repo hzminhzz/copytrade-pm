@@ -6,7 +6,7 @@ Current navigation for the single-owner appliance. Live truth comes from the act
 | --- | --- |
 | Operate, inspect, reconcile, update, recover or benchmark restoration | [Appliance operations](AGENT-NATIVE-OPERATIONS.md), [hardening decision](decisions/2026-11-28-appliance-hardening.md) |
 | Understand runtime ownership and retirement | [Architecture](ARCHITECTURE.md), [appliance ADR](decisions/2026-11-28-single-owner-appliance.md) |
-| Change code | [AGENTS](../AGENTS.md), [coding standards](../CODING_STANDARDS.md), [changelog](../CHANGELOG.md) |
+| Change code | [AGENTS](../AGENTS.md), [coding standards](../CODING_STANDARDS.md), [Python typing and CI evidence](engineering/PYTHON-TYPES.md), [changelog](../CHANGELOG.md) |
 | Facts, source provenance and PIT scans | [FactStore](FACTS-STORE.md), [FactStore ADR](decisions/2026-11-19-unified-bi-temporal-fact-store.md) |
 | Observation membership and researched seat books | [RosterStore](ROSTER.md) |
 | Signed fixed-k, source continuity and PM03 finance | [Kernel decisions](CHECKPOINT-KERNEL-DECISION-PM03.md), [sizing](RISK-BUDGETED-K-SIZING-20261106.md), [PM03](PM-03-shadow-account.md), [PM04](PM-04-shadow-hardening.md) |

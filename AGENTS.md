@@ -7,7 +7,7 @@ Personal single-owner copytrade appliance. Owns FactStore, RosterStore, canonica
 1. Inspect the actual checkout, dirty files, worktrees, remote, relevant issues and running revision. Preserve concurrent work. Use an isolated worktree for code changes.
 2. Run `copytrade-pm capabilities validate` and inspect the relevant CLI `--help`, owner module and behavioral tests. For runtime work, read [agent operations](docs/AGENT-NATIVE-OPERATIONS.md) and obtain `copytrade-pm appliance status --json`.
 3. Make the smallest change that preserves PIT clocks, source identities, fixed-k, owner journals and risk/authority boundaries. Portfolios are configuration and data. All retained workers use one checkout, frozen environment and systemd target.
-4. Run focused behavioral tests while editing. Before merging software, run `scripts/ci.sh all` on the clean committed candidate and retain its exact-SHA receipt. Review the actual diff against [coding standards](CODING_STANDARDS.md) and the accepted requirements.
+4. Run `scripts/ci_focused.sh tests/test_module.py` while editing; its Ruff and pinned ty gates cover all active owned Python before the selected tests. See [Python typing](docs/engineering/PYTHON-TYPES.md). Before merging software, run `scripts/ci.sh all` on the clean committed candidate and retain its exact-SHA receipt. Review the actual diff against [coding standards](CODING_STANDARDS.md) and the accepted requirements.
 5. For authorized runtime changes, use the appliance CLI. Verify actual worker identity and advancing source/quote receipts after activation. Software rollback never rewinds financial journals.
 
 ## Read by responsibility

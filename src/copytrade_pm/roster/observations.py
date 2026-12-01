@@ -69,6 +69,8 @@ def import_registry(
     if Path(str(source) + "-wal").exists() and Path(str(source) + "-wal").stat().st_size:
         raise ValueError("OBSERVATION_IMPORT_REQUIRES_QUIESCENT_SNAPSHOT")
     selections = []
+    portfolios: set[str] = set()
+    wallets: set[str] = set()
     quarantined = []
     with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
@@ -109,6 +111,8 @@ def import_registry(
             if item["selection_known_at_ms"] > at_ms:
                 raise ValueError("OBSERVATION_ADOPTION_CLOCK")
             selections.append(item)
+            portfolios.add(pid)
+            wallets.update(members.values())
     if not selections:
         raise ValueError("OBSERVATION_IMPORT_EMPTY")
     if apply:
@@ -118,8 +122,8 @@ def import_registry(
         "state": "ADOPTED" if apply else "DRY_RUN",
         "selections": len(selections),
         "quarantined": quarantined,
-        "portfolios": sorted({item["portfolio_id"] for item in selections}),
-        "wallets": len({w for item in selections for w in item["members"].values()}),
+        "portfolios": sorted(portfolios),
+        "wallets": len(wallets),
         "origin_sha256": expected_sha256,
         "adoption_clock_ms": at_ms,
         "seat_promotions": 0,

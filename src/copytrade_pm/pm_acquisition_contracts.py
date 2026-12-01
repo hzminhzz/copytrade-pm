@@ -150,7 +150,11 @@ def read_generation(root: Path, kind: str) -> AcquisitionGeneration | None:
 
 
 def begin_generation(
-    root: Path, kind: str, publish: Callable[[Path, bytes], object], *, resume: bool = False
+    root: Path,
+    kind: Literal["HYPERX_GAP", "HL_LEDGER_BACKFILL"],
+    publish: Callable[[Path, bytes], object],
+    *,
+    resume: bool = False,
 ) -> AcquisitionGeneration:
     old = read_generation(root, kind)
     if old is not None:

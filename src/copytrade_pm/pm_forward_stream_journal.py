@@ -419,6 +419,8 @@ def _verified_frame_sha(db: sqlite3.Connection, event: dict) -> str:
     if event.get("kind") not in ("BASELINE", "OBSERVATION"):
         return ""
     raw_sha = event.get("raw_sha")
+    if not isinstance(raw_sha, str):
+        raise ValueError("V4_EVIDENCE_RAW_SHA_MISSING")
     details = event["details"]
     raw = read_wire(Path(db_file), raw_sha)
 

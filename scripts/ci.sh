@@ -51,26 +51,15 @@ if not actual.is_relative_to(expected):
     raise SystemExit(f"CI_WRONG_PROJECT_INSTALL: {actual} expected under {expected}")
 ' "$ROOT"
         echo 'CI_PROJECT_BINDING_DONE'
-        # Keep same-file mutable fixtures on one worker and cap each leg at two
-        # processes: core and market already run concurrently (four workers total).
-        # Adversarial receipt requirements continue to run separately, serially.
-        "$local_env/bin/python" -m pytest -q tests -n 2 --dist=loadfile
-        echo 'CI_PYTEST_DONE'
         "$local_env/bin/ruff" check src tests scripts
         echo 'CI_RUFF_DONE'
         "$local_env/bin/ruff" format --check src tests
         echo 'CI_FORMAT_DONE'
-        added_py=()
-        if git rev-parse --verify origin/main >/dev/null 2>&1; then
-            mapfile -t added_py < <(git diff --name-only --diff-filter=A origin/main...HEAD -- 'src/*.py' 'tests/*.py' | awk 'NF' | sort -u)
-        fi
-        if ((${#added_py[@]} > 0)); then
-            pyright_bin="$(command -v pyright || true)"
-            [[ -n "$pyright_bin" ]] || pyright_bin="/home/quant/.hermes/node/bin/pyright"
-            [[ -x "$pyright_bin" ]] || { echo 'pyright not executable for newly added Python files' >&2; exit 1; }
-            "$pyright_bin" --pythonversion 3.14 --pythonpath "$local_env/bin/python" "${added_py[@]}"
-        fi
-        echo 'CI_TYPES_DONE'
+        bash "$ROOT/scripts/ci_types.sh" "$name"
+        # Keep same-file mutable fixtures on one worker; the two legs use four
+        # workers total. Required adversarial tests also run separately, serially.
+        "$local_env/bin/python" -m pytest -q tests -n 2 --dist=loadfile
+        echo 'CI_PYTEST_DONE'
         "$local_env/bin/python" -m copytrade_pm.pm_operations capabilities validate
         echo 'CI_CAPABILITIES_DONE'
         "$local_env/bin/python" -c '

@@ -223,8 +223,8 @@ def collect_checkpoint(
                 if quantity:
                     dex_positions[key] = validated_position.quantity
                 seen.add(key)
-            receipts[-1] = NativeReceipt(
-                **{
+            receipts[-1] = NativeReceipt.model_validate(
+                {
                     **receipt.model_dump(),
                     "state_ms": body["time"],
                     "position_count": len(dex_positions),

@@ -156,7 +156,7 @@ def test_duplicate_rows_inside_one_offer_are_counted(store):
 
 def test_missing_identity_or_schema_fails_closed(store):
     with pytest.raises(FactStoreError, match="INGEST_NULL_IDENTITY"):
-        ingest(store, [equity_row(wallet=None)])  # type: ignore[arg-type]
+        ingest(store, [equity_row(wallet=None)])  # ty: ignore[invalid-argument-type]  # Negative null-identity test.
     with pytest.raises(FactStoreError, match="INGEST_UNSUPPORTED_KIND"):
         FactIngestor(store).ingest_rows(
             "fills",

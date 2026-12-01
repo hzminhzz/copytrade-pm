@@ -1,5 +1,6 @@
 """Equity-normalized wallet exposure: size, skip, catch-up, audit gates."""
 
+from dataclasses import replace
 from decimal import Decimal as D
 
 import pytest
@@ -20,7 +21,7 @@ SHA = "a" * 64
 
 
 def source(**changes):
-    data = dict(
+    base = WalletBook(
         wallet="W028",
         account_scope="master:all-dex",
         source_event_at="2026-11-02T03:00:00+00:00",
@@ -33,8 +34,7 @@ def source(**changes):
         continuous=True,
         receipts_prospective=True,
     )
-    data.update(changes)
-    return WalletBook(**data)
+    return replace(base, **changes)
 
 
 def test_user_example_300pct_btc_exposure_from_equity_not_margin_or_ticket():
@@ -82,16 +82,19 @@ def test_skipped_one_or_two_follower_trades_are_catchup_deltas_not_flat_source()
     )
     skipped_open = reconcile_actual(plan, actual_quantities={}, follower_marks={BTC: D("100000")})
     assert skipped_open["catch_up_deltas"] == {BTC: "0.06"}
+    assert skipped_open["tracking_deviation_fraction"] is not None
     assert D(skipped_open["tracking_deviation_fraction"]) == 1
     missed_second_trade = reconcile_actual(
         plan, actual_quantities={BTC: D(".04")}, follower_marks={BTC: D("100000")}
     )
     assert missed_second_trade["catch_up_deltas"] == {BTC: "0.02"}
+    assert missed_second_trade["tracking_deviation_fraction"] is not None
     assert D(missed_second_trade["tracking_deviation_fraction"]) == D("1") / D("3")
     caught_up = reconcile_actual(
         plan, actual_quantities={BTC: D(".06")}, follower_marks={BTC: D("100000")}
     )
     assert caught_up["catch_up_deltas"] == {}
+    assert caught_up["tracking_deviation_fraction"] is not None
     assert D(caught_up["tracking_deviation_fraction"]) == 0
 
 

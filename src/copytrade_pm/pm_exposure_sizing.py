@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal as D
-from typing import Mapping
+from typing import Mapping, TypedDict
 
 from .pm03_account import Instrument
 from .pm_wallet_replica import WalletBook, _decimal
@@ -208,12 +208,32 @@ def build_intent(
     )
 
 
+class ReconciliationReport(TypedDict):
+    wallet: str
+    source_sha256: str
+    source_equity_usd: str
+    pod_capital_usd: str
+    source_signed_exposure_weights: dict[str, str]
+    target_notionals_usd: dict[str, str]
+    target_quantities: dict[str, str]
+    actual_quantities: dict[str, str]
+    catch_up_deltas: dict[str, str]
+    tracking_deviation_usd: str
+    tracking_deviation_fraction: str | None
+    source_gross_exposure_multiple: str
+    source_net_exposure_multiple: str
+    status: str
+    exposure_preserved_even_when_execution_skipped: bool
+    scientifically_qualified: bool
+    trading_authorized: bool
+
+
 def reconcile_actual(
     plan: ExposureIntent,
     *,
     actual_quantities: Mapping[str, D],
     follower_marks: Mapping[str, D],
-) -> dict[str, object]:
+) -> ReconciliationReport:
     """Calculate catch-up orders from *current actual positions*, not prior signals.
 
     A skipped follower order does not zero the source position. Only a newer

@@ -21,7 +21,7 @@ Engineering and review rules for the single-owner appliance. Formatting and exec
 - Clear repository-local `GIT_*` overrides before inspecting another checkout or running isolated Git fixtures.
 - Anchor relative test timestamps to one fixture clock. Do not combine import-time clocks with later wall-clock expectations.
 - Model distinct structured records with distinct types. Use explicit JSON/provider boundary types where inputs remain heterogeneous; do not suppress mismatches with blanket ignores.
-- Verify touched Python modules with pyright and strict mypy before committing. Do not add lint or type-checking packages to `uv.lock` without explicit approval.
+- Use the frozen uv development group with Ruff, ty 1.0.0 and pytest. Both native CI paths check every active owned Python file before tests; [Python typing](docs/engineering/PYTHON-TYPES.md) defines scope, optional environments and receipt evidence. Keep dependencies pinned through the project lock.
 
 ## Acceptance
 

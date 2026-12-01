@@ -119,17 +119,20 @@ def test_sqlite_sealed_policy_produces_repeatable_signed_consumer_contract(tmp_p
     db, metadata, envelope, reviewer, source = fixture_policy(tmp_path)
     store_policy(db, "A", metadata, envelope, reviewer.public_key())
     assert export_metadata(db, "A", AT) == metadata
-    args = dict(
-        db=db,
-        portfolio_id="A",
-        asof=AT,
-        reviewer=reviewer.public_key(),
-        source_observer=source.public_key(),
-        release_signer=reviewer,
-        now_ms=MS,
-    )
-    first = build_manifest(**args)
-    assert first == build_manifest(**args)
+
+    def make_manifest():
+        return build_manifest(
+            db=db,
+            portfolio_id="A",
+            asof=AT,
+            reviewer=reviewer.public_key(),
+            source_observer=source.public_key(),
+            release_signer=reviewer,
+            now_ms=MS,
+        )
+
+    first = make_manifest()
+    assert first == make_manifest()
     payload = verify(first, reviewer.public_key(), "approver")
     assert payload["schema"] == "portfolio_release_v1"
     assert payload["batch_seconds"] == 300
@@ -339,9 +342,18 @@ def test_staged_release_requires_exact_reviewed_checkpoint_pins(tmp_path):
             book, binding, inventory_sha=store.inventory_sha(), plan_sha=digest("plan")
         )
         store.stage_proposal(proposal)
-        args = dict(now_ms=MS, reviewer=reviewer.public_key(), source_observer=source.public_key())
+
+        def verify_selection(candidate):
+            return verify_staged_selection(
+                store,
+                candidate,
+                now_ms=MS,
+                reviewer=reviewer.public_key(),
+                source_observer=source.public_key(),
+            )
+
         with pytest.raises(ValueError, match="SELECTION_ATTESTATION_MISSING"):
-            verify_staged_selection(store, proposal, **args)
+            verify_selection(proposal)
         store_policy(
             db,
             "A",
@@ -349,11 +361,11 @@ def test_staged_release_requires_exact_reviewed_checkpoint_pins(tmp_path):
             sign(policy, reviewer, "research-release-policy"),
             reviewer.public_key(),
         )
-        assert verify_staged_selection(store, proposal, **args).attested
+        assert verify_selection(proposal).attested
         altered = proposal.payload_json
         altered["checkpoint_policy"]["limits"]["max_state_age_ms"] += 1
         with pytest.raises(ValueError, match="SELECTION_MEMBER_DRIFT"):
-            verify_staged_selection(store, replace(proposal, payload=altered), **args)
+            verify_selection(replace(proposal, payload=altered))
 
 
 def test_staged_prospective_selection_requires_matching_attestations(tmp_path):

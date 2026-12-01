@@ -1,3 +1,4 @@
+from dataclasses import replace
 from decimal import Decimal as D
 import json
 
@@ -13,7 +14,7 @@ HIP = Instrument("hyperliquid", "hip3:xyz", "BTC")
 
 
 def rules(**changes):
-    params = dict(
+    base = Rulebook(
         program="SYNTHETIC Classic 1-Step",
         stage="evaluation",
         source="synthetic-fixture",
@@ -30,8 +31,7 @@ def rules(**changes):
         permitted=(BTC, HIP),
         max_gross_leverage=D("2"),
     )
-    params.update(changes)
-    return Rulebook(**params)
+    return replace(base, **changes)
 
 
 def test_netting_namespace_and_attribution():

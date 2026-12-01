@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal as D
-from typing import Mapping
+from typing import Mapping, TypedDict
 
 ZERO = D("0")
 MAX_SOURCE_AGE_SECONDS = 300
@@ -152,13 +152,40 @@ def replicate(
     )
 
 
+class FidelityReport(TypedDict):
+    classification: str
+    source_sha256: str
+    wallet: str
+    first_known_at: str
+    decision_at: str
+    intended_gross_usd: str
+    source_equity_usd: str
+    pod_capital_usd: str
+    source_signed_exposure_weights: dict[str, str]
+    executed_signed_exposure_weights: dict[str, str]
+    source_gross_exposure_multiple: str
+    source_net_exposure_multiple: str
+    mark_assumption: str
+    tracking_deviation_as_fraction_of_pod_capital: str
+    overlay_deviation_usd: str
+    execution_deviation_usd: str
+    tracking_deviation_usd: str
+    overlay_deviation_fraction: str | None
+    execution_deviation_fraction: str | None
+    tracking_deviation_fraction: str | None
+    unapproved_source_legs: list[str]
+    no_source_exposure: bool
+    economic_outcome_verified: bool
+    broker_authorized: bool
+
+
 def fidelity(
     replica: Replica,
     *,
     approved: Mapping[str, D],
     executed: Mapping[str, D],
     marks: Mapping[str, D],
-) -> dict[str, object]:
+) -> FidelityReport:
     """Measure risk-overlay loss and execution loss separately, never conceal legs.
 
     Values are gross-notional-weighted L1 errors / intended gross. Overhedging

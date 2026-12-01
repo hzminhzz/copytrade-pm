@@ -13,6 +13,7 @@ import subprocess
 import sys
 import threading
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -362,7 +363,8 @@ def test_activation_requires_advancing_evidence_and_preserves_existing_gap(tmp_p
 
     root, _ = configured(tmp_path)
     config = load_config(root)
-    baseline = {
+    # Mutable JSON matches the appliance status boundary.
+    baseline: dict[str, Any] = {
         "revision": "a" * 40,
         "config_sha256": config.sha256,
         "blockers": ["SOURCE_COVERAGE_GAP:canonical"],

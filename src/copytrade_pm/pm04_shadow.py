@@ -11,7 +11,7 @@ from decimal import Decimal as D
 
 from .pm03_account import Account, Instrument, RiskState, ZERO, clock, digest, number
 from .pm03_attribution import IntendedVirtualBooks, explain_economics
-from .pm03_execution import execute_targets
+from .pm03_execution import MarketObservation, execute_targets
 from .pm03_memory import Event
 from .pm03_risk import RiskPolicy, classify, loss_under_shock
 from .pm03_run import _cost_model, _evidence, _quotes
@@ -409,7 +409,7 @@ def bootstrap(account: Account, policy: dict, at: str) -> dict:
 
 def _check_target(row: dict, event: Event, state: dict) -> tuple[str, str, D]:
     pod = row.get("pod")
-    if pod not in state["policy"]["pods"]:
+    if not isinstance(pod, str) or pod not in state["policy"]["pods"]:
         raise ValueError("UNAPPROVED_POD")
     inst = Instrument.parse(row["instrument"])
     if inst not in state["_permitted"]:
@@ -779,7 +779,7 @@ def _execute(
     raw: dict,
     policy: RiskPolicy,
     mode: str,
-    obs: dict[Instrument, object],
+    obs: dict[Instrument, MarketObservation],
     shocks: tuple[dict[Instrument, D], ...],
 ) -> dict:
     state = account.pm04_state

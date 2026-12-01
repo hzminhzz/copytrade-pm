@@ -18,12 +18,12 @@ import sqlite3
 import subprocess
 from tempfile import TemporaryDirectory
 import time
-from typing import Any, Iterator
+from typing import Any, Generator
 
 from .pm_appliance_config import ApplianceConfig, load_config, verify_config
 
 ROOT = Path(__file__).resolve().parents[2]
-TARGET = "copytrade-pm.target"
+TARGET: str = "copytrade-pm.target"
 ROLES = ("source", "paper", "quotes")
 SERVICES = tuple(f"copytrade-pm-{role}.service" for role in ROLES)
 SOURCE_ALIAS = "copytrade-cwsa-5m-source-chapter2.service"
@@ -68,7 +68,7 @@ def _private_json(path: Path, value: dict[str, Any]) -> None:
 
 
 @contextmanager
-def operation_lock(root: Path) -> Iterator[None]:
+def operation_lock(root: Path) -> Generator[None]:
     directory = root / "runtime"
     directory.mkdir(mode=0o700, exist_ok=True)
     fd = os.open(directory / "operation.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
@@ -1032,5 +1032,5 @@ def run(args: argparse.Namespace) -> int:
 
 
 @contextmanager
-def _no_lock() -> Iterator[None]:
+def _no_lock() -> Generator[None]:
     yield

@@ -206,19 +206,24 @@ def test_signed_three_wallet_portfolio_runs_pm03_entry_and_restart(tmp_path):
     path, sha, pub, source_db = signed_a(tmp_path, anchor_ms=BOUNDARY)
     source = PaperJournal(source_db.parent)
     approved_root = tmp_path / "prospective"
-    settings = dict(
-        configs=PORTFOLIO_CONFIGS,
-        run_label=EPOCH_ID,
-        state_root=approved_root,
-        source_db=source_db,
-        roster_db=make_registry(tmp_path),
-        approval_path=path,
-        approval_sha256=sha,
-        trusted_authority_hex=pub,
-        quote_db=source_db,
-        publication_grace_override_ms=5000,
-    )
-    paper = PaperConsumer(**settings, activation_now_ms=BOUNDARY - 1)
+    registry = make_registry(tmp_path)
+
+    def make_consumer(now_ms: int) -> PaperConsumer:
+        return PaperConsumer(
+            configs=PORTFOLIO_CONFIGS,
+            run_label=EPOCH_ID,
+            state_root=approved_root,
+            source_db=source_db,
+            roster_db=registry,
+            approval_path=path,
+            approval_sha256=sha,
+            trusted_authority_hex=pub,
+            quote_db=source_db,
+            publication_grace_override_ms=5000,
+            activation_now_ms=now_ms,
+        )
+
+    paper = make_consumer(BOUNDARY - 1)
     members = PORTFOLIO_CONFIGS["A"]["members"]
     assert len(paper.approved["A"].mandates) == 3
 
@@ -264,6 +269,6 @@ def test_signed_three_wallet_portfolio_runs_pm03_entry_and_restart(tmp_path):
     assert Decimal(a["account"]["costs"]) > 0
     assert Decimal(a["account"]["quantities"][BTC.key]) > 0
     assert paper.poll_once(now_ms=BOUNDARY + GRID + 106) == 0
-    reopened = PaperConsumer(**settings, activation_now_ms=BOUNDARY + GRID + 106)
+    reopened = make_consumer(BOUNDARY + GRID + 106)
     assert reopened.poll_once(now_ms=BOUNDARY + GRID + 107) == 0
     assert reopened.journals["A"].restore("A") == a

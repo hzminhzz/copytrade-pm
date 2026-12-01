@@ -10,6 +10,7 @@ from copy import deepcopy
 from dataclasses import fields, replace
 from decimal import Decimal as D
 from pathlib import Path
+from typing import TypedDict
 import json
 from zoneinfo import ZoneInfo
 
@@ -19,6 +20,19 @@ from .pm03_memory import Event, Ledger, atomic_private
 from .pm03_risk import RiskEvidence, RiskPolicy, classify
 
 MODES = ("RESEARCH_SYNTHETIC", "HISTORICAL_HINDSIGHT", "PROSPECTIVE_OBSERVED")
+
+
+class ShadowManifest(TypedDict):
+    schema: str
+    run_id: str
+    mode: str
+    started_at: str
+    rulebook: dict[str, object]
+    rulebook_sha: str
+    pm01_sha: str
+    pm02_sha: str
+    market_manifest_sha: str
+    risk_policy: dict[str, str]
 
 
 def _positions(rows: dict[str, dict[str, str]]) -> dict[str, dict[Instrument, D]]:
@@ -102,7 +116,7 @@ class ShadowRun:
             raise ValueError("MISSING_SOURCE_SHA_LINEAGE")
         self.ledger = Ledger(root / run_id)
         self.policy = policy or RiskPolicy()
-        self.manifest = {
+        self.manifest: ShadowManifest = {
             "schema": "pm03_shadow_run_v1",
             "run_id": run_id,
             "mode": mode,
@@ -129,7 +143,9 @@ class ShadowRun:
         return self.replay_record(account, event, self.manifest, self.policy)
 
     @staticmethod
-    def replay_record(account: Account, event: Event, manifest: dict, policy: RiskPolicy) -> dict:
+    def replay_record(
+        account: Account, event: Event, manifest: ShadowManifest, policy: RiskPolicy
+    ) -> dict:
         account.prepare_risk_semantics(event.payload.get("risk_semantics_version", 1))
         if event.payload.get("run_id") != manifest["run_id"]:
             raise ValueError("CROSS_RUN_EVENT")
@@ -338,7 +354,7 @@ class ShadowRun:
             "output_sha": payload["post_state_sha"],
             "rulebook_sha": staged.rulebook.sha,
         }
-        sealed = Event(**{**event.to_dict(), "payload": payload})
+        sealed = replace(event, payload=payload)
         self.ledger.append(sealed, expected_head=expected_head)
         # If killed after append and before assignment, restore() replays it.
         self.account = staged
