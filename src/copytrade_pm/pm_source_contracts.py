@@ -36,7 +36,7 @@ NativeKey = Annotated[str, AfterValidator(_canonical_native_key)]
 
 def exact_decimal(value: object) -> Decimal:
     """Explicit native adapter; bool, binary floats and non-finite values fail."""
-    if type(value) not in (str, int, Decimal):
+    if type(value) is not str and type(value) is not int and type(value) is not Decimal:
         raise ValueError("SOURCE_EXACT_DECIMAL_REQUIRED")
     if (
         type(value) is str
@@ -52,7 +52,10 @@ def exact_decimal(value: object) -> Decimal:
         raise ValueError("SOURCE_DECIMAL_INVALID") from exc
     if not result.is_finite():
         raise ValueError("SOURCE_DECIMAL_NONFINITE")
-    if abs(result.as_tuple().exponent) > 128:
+    exponent = result.as_tuple().exponent
+    if not isinstance(exponent, int):
+        raise ValueError("SOURCE_DECIMAL_NONFINITE")
+    if abs(exponent) > 128:
         raise ValueError("SOURCE_DECIMAL_BOUND_EXCEEDED")
     return result
 

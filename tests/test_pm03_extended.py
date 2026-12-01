@@ -1,5 +1,6 @@
 """Adversarial PM-03 accounting, execution and replay tests (synthetic only)."""
 
+from dataclasses import replace
 from decimal import Decimal as D
 import json
 
@@ -20,25 +21,24 @@ SHA = digest("synthetic artifact")
 
 
 def book(**kw):
-    opts = {
-        "program": "SYNTHETIC",
-        "stage": "evaluation",
-        "source": "synthetic-test",
-        "observed_at": T,
-        "version": "synthetic-v1",
-        "timezone": "UTC",
-        "initial_balance": D("10000"),
-        "profit_target": D("1000"),
-        "daily_loss": None,
-        "daily_loss_rate": D("0.03"),
-        "static_loss": D("600"),
-        "trailing_loss": None,
-        "confirmed": True,
-        "permitted": (BTC, HIP),
-        "max_gross_leverage": D("2"),
-    }
-    opts.update(kw)
-    return Rulebook(**opts)
+    base = Rulebook(
+        program="SYNTHETIC",
+        stage="evaluation",
+        source="synthetic-test",
+        observed_at=T,
+        version="synthetic-v1",
+        timezone="UTC",
+        initial_balance=D("10000"),
+        profit_target=D("1000"),
+        daily_loss=None,
+        daily_loss_rate=D("0.03"),
+        static_loss=D("600"),
+        trailing_loss=None,
+        confirmed=True,
+        permitted=(BTC, HIP),
+        max_gross_leverage=D("2"),
+    )
+    return replace(base, **kw)
 
 
 def quote(k=BTC, *, mark="100", volume="100", known=T, supported=True):

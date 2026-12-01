@@ -157,6 +157,17 @@ def test_receipt_requires_local_worktree_project_binding():
         "logs": {name: {} for name in REQUIRED_LOGS},
         "commands": {name: "checked" for name in REQUIRED_LOGS},
         "sources": {name: "hash" for name in ALL_HASHES},
+        "commit_sha": "a" * 40,
+        "type_checks": {
+            name: {
+                "checker": "ty",
+                "version": "1.0.0",
+                "files": 1,
+                "scope_sha256": "b" * 64,
+                "commit_sha": "a" * 40,
+            }
+            for name in ("core", "market")
+        },
         "tests": {
             "core": {"passed": 1500, "skipped": 0},
             "market": {"passed": 1700, "skipped": 0},

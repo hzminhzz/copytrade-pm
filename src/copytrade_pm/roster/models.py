@@ -168,8 +168,10 @@ def _failures(value: object) -> tuple[GateFailure, ...]:
         return ()
     if isinstance(value, (str, GateFailure)):
         raise ValueError("FAILURES_MUST_BE_SEQUENCE")
+    if not isinstance(value, Iterable):
+        raise ValueError("INVALID_GATE")
     try:
-        items = tuple(GateFailure(item) for item in value)  # type: ignore[union-attr]
+        items = tuple(GateFailure(item) for item in value)
     except (TypeError, ValueError) as exc:
         raise ValueError("INVALID_GATE") from exc
     if len(set(items)) != len(items):

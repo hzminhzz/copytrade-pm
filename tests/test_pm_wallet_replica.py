@@ -1,3 +1,4 @@
+from dataclasses import replace
 from decimal import Decimal as D
 
 import pytest
@@ -11,7 +12,7 @@ ETH = "hyperliquid/mainnet:perp:default/ETH"
 
 
 def book(**changes):
-    data = dict(
+    base = WalletBook(
         wallet="W028",
         account_scope="master/perp/all-dex",
         source_event_at="2026-11-01T03:59:00+00:00",
@@ -24,8 +25,7 @@ def book(**changes):
         continuous=True,
         receipts_prospective=True,
     )
-    data.update(changes)
-    return WalletBook(**data)
+    return replace(base, **changes)
 
 
 def test_e0_one_scalar_preserves_signed_long_short_and_delta():

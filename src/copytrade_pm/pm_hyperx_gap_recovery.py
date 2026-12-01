@@ -264,6 +264,7 @@ def recover(
             except Exception as exc:
                 error = "HYPERX_REQUEST_FAILED:" + type(exc).__name__ + ":" + str(exc)[:90]
                 break
+        audit: dict[str, object]
         if fresh:
             audit = _post_audit(root, entry, coin, fresh)
         else:

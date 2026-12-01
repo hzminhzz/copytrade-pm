@@ -15,7 +15,7 @@ market = ["polars>=2.0,<3", "pandas>=2.3"]
 market-stream = ["ccxt==4.5.91"]
 
 [dependency-groups]
-dev = ["pytest>=8.3", "pytest-xdist==3.8.0", "ruff>=0.8"]
+dev = ["pytest>=8.3", "pytest-xdist==3.8.0", "ruff>=0.8", "ty==1.0.0"]
 
 [project.scripts]
 copytrade-pm = "copytrade_pm.pm_operations:main"
@@ -65,3 +65,27 @@ select = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["error"]
+
+[tool.ty.src]
+include = ["src", "scripts", "tests", "experiments"]
+# Historical consumers of modules removed by appliance consolidation 5bd8f13.
+# Exact file dispositions and evidence are recorded in docs/engineering/PYTHON-TYPES.md.
+exclude = [
+    "experiments/pydantic_wallet_health/cases.py",
+    "experiments/pydantic_wallet_health/contracts.py",
+    "experiments/pydantic_wallet_health/evaluate.py",
+    "experiments/pydantic_wallet_health/tests/test_wallet_eval.py",
+    "tests/test_backfill_reservoir_cohorts.py",
+    "tests/test_catalog_reservoir_six_portfolios.py",
+    "tests/test_pilot_reservoir_wallet_scoped.py",
+]
+
+[tool.ty.environment]
+root = ["src", "tests", "."]
+python-version = "3.14"
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false

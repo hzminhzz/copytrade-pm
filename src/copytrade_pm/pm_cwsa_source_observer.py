@@ -6,7 +6,7 @@ admissible. This module owns no broker permissions or modeled paper finance.
 
 from __future__ import annotations
 
-from typing import Any, Iterator, Awaitable
+from typing import Any, Generator, Awaitable
 
 import asyncio
 from contextlib import contextmanager
@@ -65,7 +65,7 @@ def load_checkpoint_configuration(
 
 
 @contextmanager
-def source_lease(root: Path) -> Iterator[None]:
+def source_lease(root: Path) -> Generator[None]:
     """Exclusive mode selection within the existing source process boundary."""
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     if root.is_symlink() or root.stat().st_mode & 0o077:

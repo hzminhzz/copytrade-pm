@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import Any, Literal
 
 from .schema import DexLiteral, Fill, SourceLiteral
 
@@ -71,7 +71,7 @@ def parse_dex(symbol: str, raw_dex: str | None = None) -> DexLiteral:
     return "HL"
 
 
-def normalize_side(side: str) -> str:
+def normalize_side(side: str) -> Literal["buy", "sell"]:
     """Normalize side: B -> buy, A -> sell, buy -> buy, sell -> sell."""
     s = str(side).strip().upper()
     if s in ("B", "BUY"):

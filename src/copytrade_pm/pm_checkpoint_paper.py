@@ -52,7 +52,8 @@ from .pm03_account import (
     digest,
     number,
 )
-from .pm03_execution import CostModel, MarketObservation, execute_targets
+from .pm03_execution import MarketObservation, execute_targets
+from .pm03_run import _cost_model
 from .pm03_risk import RiskEvidence, RiskPolicy, classify, gate, loss_under_shock
 from .pm_checkpoint_decision import (
     DECISION_VERSION,
@@ -131,12 +132,7 @@ def _policy(value):
     if set(value["risk"]) != set(RiskPolicy.__dataclass_fields__):
         raise ValueError("CHECKPOINT_EXPLICIT_RISK_POLICY")
     risk = RiskPolicy(**{k: number(v) for k, v in value["risk"].items()})
-    costs = CostModel(
-        **{
-            k: (v if k in ("max_age_seconds", "latency_seconds") else number(v))
-            for k, v in value["costs"].items()
-        }
-    )
+    costs = _cost_model(value["costs"])
     if costs.latency_seconds != 0:
         raise ValueError("CHECKPOINT_DELAYED_MODEL_REQUIRES_LATER_QUOTE")
     return risk, costs
@@ -389,11 +385,18 @@ def _effect(account: Account, event: dict, *, legacy: bool) -> dict:
     elif outcome.kind in ("UNCHANGED", "RECOVERY_BASELINE"):
         result["status"] = outcome.kind
     else:
+        sample = outcome.sample
+        if sample is None or sample.limits is None or outcome.signal_id is None:
+            raise ValueError("CHECKPOINT_CHANGED_SOURCE_PROOF")
+        stamps: list[int] = []
+        for receipt in sample.receipts:
+            if receipt.state_ms is None:
+                raise ValueError("CHECKPOINT_SOURCE_MARK_CLOCK")
+            stamps.append(receipt.state_ms)
         deadline = min(
             outcome.checkpoint_ms + GRID_MS,
             m.effective_until_ms,
-            min(r.state_ms for r in outcome.sample.receipts)
-            + outcome.sample.limits.max_state_age_ms,
+            min(stamps) + sample.limits.max_state_age_ms,
         )
         opportunity_id = digest(["checkpoint_opportunity_v3", m.owner, outcome.signal_id])
         record = state["opportunities"].setdefault(

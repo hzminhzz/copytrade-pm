@@ -124,7 +124,9 @@ def _json(value: Contract) -> str:
 
 
 def _state(previous: SourceState, **changes) -> SourceState:
-    return SourceState(**{**previous.model_dump(), "sequence": previous.sequence + 1, **changes})
+    return SourceState.model_validate(
+        {**previous.model_dump(), "sequence": previous.sequence + 1, **changes}
+    )
 
 
 def _persist(db, key, transition):
@@ -376,11 +378,12 @@ def verify_candidate(candidate: CheckpointSample, evidence_root: Path) -> bool:
             for r in receipts
         ):
             return False
-        if any(
-            r.state_ms is None or not 0 < r.state_ms <= r.received_ms for r in candidate.receipts
-        ):
-            return False
-        stamps = [r.state_ms for r in candidate.receipts]
+        stamps: list[int] = []
+        for receipt in candidate.receipts:
+            state_ms = receipt.state_ms
+            if state_ms is None or not 0 < state_ms <= receipt.received_ms:
+                return False
+            stamps.append(state_ms)
         if candidate.validated_ms - min(stamps) > limits.max_state_age_ms:
             return False
         if max(stamps) - min(stamps) > limits.max_dex_skew_ms:

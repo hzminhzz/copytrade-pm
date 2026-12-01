@@ -280,12 +280,12 @@ class FakeMarket:
         self.prices = prices or {}
         self.quote = quote
 
-    def get(self, instrument, at):
+    def get(self, instrument, action_at) -> MinuteBar:
         if instrument not in self.available:
             raise MarketDataBlocked("NO_SUPPORTED_EXCHANGE_MARKET")
-        open_price = self.prices.get((instrument, at), Decimal(100))
+        open_price = self.prices.get((instrument, action_at), Decimal(100))
         return MinuteBar(
-            VerifiedHyperliquidMinuteSource._minute(at), open_price, self.quote, "a" * 64
+            VerifiedHyperliquidMinuteSource._minute(action_at), open_price, self.quote, "a" * 64
         )
 
 
@@ -325,6 +325,7 @@ def test_shadow_long_short_rebalanced_whole_portfolio_and_market_control():
     assert out.status == "AS_KNOWN_RETROSPECTIVE_HYPOTHETICAL"
     assert out.accounting_reconciled and out.hypothetical_fill_count == 4
     assert out.open_positions == 0 and out.last_hypothetical_fill_at == at_2
+    assert out.follower_pnl is not None and out.market_only_pnl is not None
     assert out.follower_pnl > 0
     assert out.follower_pnl > out.market_only_pnl
     assert sum(out.per_instrument_pnl.values()) == out.follower_pnl

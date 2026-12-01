@@ -81,6 +81,7 @@ def test_checkpoint_retains_native_complete_scope_and_actual_receipt_clocks(tmp_
     assert tuple(r.dex for r in sample.receipts) == ("default", "xyz")
     assert sample.receipts[1].position_count == 0
     assert sample.receipts[0].state_ms == BOUNDARY - 1000
+    assert sample.catalog is not None
     for receipt in (sample.catalog, *sample.receipts):
         original = read_wire(
             tmp_path / "originals" / "paper-events.sqlite3", receipt.raw_sha
@@ -167,11 +168,12 @@ def test_sampling_window_never_backdates_or_invents_freshness(
 
 @pytest.mark.parametrize("fault", ["429", "raw", "skew", "acquisition", "catalog"])
 def test_collection_faults_and_all_dex_timing_are_nonactionable(tmp_path, fault):
+    from email.message import Message
     from urllib.error import HTTPError
 
     def response(request):
         if fault == "429" and request.get("dex") == "xyz":
-            raise HTTPError("fixture", 429, "limited", {}, None)
+            raise HTTPError("fixture", 429, "limited", Message(), None)
         body, raw, provided = native(request)
         if fault == "raw" and request.get("dex") == "xyz":
             return body, raw, "0" * 64

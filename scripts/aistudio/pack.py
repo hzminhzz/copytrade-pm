@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 FORBIDDEN_SUBSTRINGS = (
     ".env",
@@ -81,7 +82,14 @@ SANDBOX_SUPPORT_FILES = (
     ".repomix/REPO_ATLAS.md",
 )
 
-DOMAIN_VIEWS: dict[str, dict[str, object]] = {
+class DomainView(TypedDict):
+    mode: str
+    seeds: list[str]
+    depth: int
+    include_prefixes: NotRequired[tuple[str, ...]]
+
+
+DOMAIN_VIEWS: dict[str, DomainView] = {
     "core-map": {
         "mode": "map",
         "seeds": [

@@ -88,14 +88,12 @@ def admit_source_book(
         fill_at,
     )
     try:
-        if any(not isinstance(t, str) for t in timestamps):
-            raise ValueError
-        if not (
-            clock(timestamps[0])
-            <= clock(timestamps[1])
-            <= clock(timestamps[2])
-            <= clock(timestamps[3])
-        ):
+        clocks = []
+        for stamp in timestamps:
+            if not isinstance(stamp, str):
+                raise ValueError
+            clocks.append(clock(stamp))
+        if clocks != sorted(clocks):
             raise ValueError
     except ValueError, TypeError:
         reasons.append("SOURCE_CLOCK_ORDER_INVALID")
@@ -119,7 +117,7 @@ def admit_source_book(
     else:
         try:
             positions = {Instrument.parse(key): number(q) for key, q in raw_positions.items()}
-            if any(inst.market not in census for inst in positions):
+            if not isinstance(census, list) or any(inst.market not in census for inst in positions):
                 raise ValueError
         except ValueError, TypeError:
             reasons.append("SOURCE_NATIVE_POSITIONS_INVALID")

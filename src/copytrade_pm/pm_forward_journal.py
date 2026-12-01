@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 import sqlite3
 from time import monotonic, sleep
-from typing import Iterator
+from typing import Generator
 
 from .pm03_account import Account, RiskState, Rulebook, clock, digest, number
 from .pm_e4_prospective import PUBLIC_ACCOUNT_MODES
@@ -225,12 +225,12 @@ class PaperJournal:
         os.chmod(self.path, 0o600)
 
     @contextmanager
-    def writer(self) -> Iterator[sqlite3.Connection]:
+    def writer(self) -> Generator[sqlite3.Connection]:
         with self._writer() as db:
             yield db
 
     @contextmanager
-    def _writer(self) -> Iterator[sqlite3.Connection]:
+    def _writer(self) -> Generator[sqlite3.Connection]:
         fd = os.open(self._lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         db = None
         try:
@@ -371,7 +371,7 @@ class PaperJournal:
         with closing(sqlite3.connect(f"file:{self.path}?mode=ro", uri=True)) as db:
             return history(db, scope, policy_epoch)
 
-    def append_stream_event(self, event: dict) -> dict:
+    def append_stream_event(self, event: dict) -> dict | None:
         """Persist a transport/gap/checkpoint event without a financial effect."""
         with self._writer() as db:
             db.execute("BEGIN IMMEDIATE")

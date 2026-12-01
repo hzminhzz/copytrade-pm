@@ -61,6 +61,8 @@ def _check_source_target(account: Account, event: dict) -> dict | None:
         if clock(observation["first_known_at"]) > clock(event["event_at"]):
             raise ValueError("PM04_FUTURE_FOLLOWER_MARK")
         quotes[instrument.key] = number(observation["mark"])
+    if admission.source_equity is None:
+        raise ValueError("PM04_SOURCE_EQUITY_REQUIRED")
     weights = calculate_weights(
         source_quantities={key.key: qty for key, qty in admission.positions.items()},
         source_equity_usd=admission.source_equity,
@@ -181,7 +183,11 @@ def apply_forward_pm04(account: Account, event: dict) -> dict:
     first_known = event.get("first_known_at")
     at = event["event_at"]
     fill_at = event.get("hypothetical_fill_at")
-    if not all(isinstance(value, str) for value in (source_at, first_known, fill_at)):
+    if (
+        not isinstance(source_at, str)
+        or not isinstance(first_known, str)
+        or not isinstance(fill_at, str)
+    ):
         raise ValueError("PM04_MISSING_CAUSAL_CLOCKS")
     if not clock(source_at) <= clock(first_known) <= clock(at) <= clock(fill_at):
         raise ValueError("PM04_CAUSAL_CLOCK_ORDER_INVALID")

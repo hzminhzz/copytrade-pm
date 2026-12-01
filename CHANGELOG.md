@@ -2,6 +2,15 @@
 
 All notable changes to `copytrade-pm` are documented in this file.
 
+## [Astral-native Python] - 2026-12-02
+
+### Changed
+
+- Pin ty 1.0.0 in the uv development lock and check active application, scripts and tests in both native CI paths before pytest.
+- Require nonempty native type execution, expected file count, scope digest, checker version and exact commit in full-CI receipts.
+- Keep optional adapter typing environments separate from core behavioral tests; preserve production compatibility pins.
+- Clarify structured report types, optional-value guards and test doubles without changing financial formulas or authority boundaries.
+
 ## [Single-owner appliance] - 2026-11-28
 
 ### Changed

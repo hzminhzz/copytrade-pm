@@ -24,7 +24,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
-from typing import Any, Iterator, Mapping, Sequence
+from typing import Any, Generator, Mapping, Sequence
 
 from copytrade_kernel import KnownAtTs
 
@@ -450,7 +450,7 @@ class RosterStore:
         return _Transaction(self)
 
     @contextmanager
-    def read_snapshot(self) -> Iterator[None]:
+    def read_snapshot(self) -> Generator[None]:
         """Keep related reads on one SQLite snapshot, including within writes."""
         owns_snapshot = not self._con.in_transaction
         if owns_snapshot:
